@@ -1,13 +1,13 @@
 partdown 3
 part "Spine" {
   material "PLA"
-  color "#4a382c"
+  color "#e4dccd"
   made by print(walls: 4, infill: 100, supports: false)
   or made by print(process: "SLS"), material "PA12"
 
   param hole_d = 6.4 mm in 6.2..6.8 mm "Hinge hole"
   param eye_d = 6.4 mm in 6.2..6.8 mm "Tail hinge hole"
-  param tongue = 4.2 mm in 3.6..4.4 mm "Thickness between the tail's prongs"
+  param tongue = 4.4 mm in 3.6..4.4 mm "Thickness between the tail's prongs"
   param wall = 9.8 mm in 7..9.8 mm "Back wall"
 
   // The back of the book: a flat strip that prints on the bed.
@@ -16,12 +16,12 @@ part "Spine" {
 
   // Three knuckles carry the hinge pin.
   let barrel = formula(is: circle(d: 14 mm) + rect(14 mm, 8 mm, center: [0, 4 mm]))
-  sketch knuckle_two_plan on xy(51.6 mm) { two_barrel = barrel() }
-  knuckle_two = extrude(knuckle_two_plan, 5.9 mm)
+  sketch knuckle_two_plan on xy(52.5 mm) { two_barrel = barrel() }
+  knuckle_two = extrude(knuckle_two_plan, 5 mm)
   sketch knuckle_mid_plan on xy(68.8 mm) { mid_barrel = barrel() }
   knuckle_mid = extrude(knuckle_mid_plan, 7.2 mm)
-  sketch knuckle_top_plan on xy(138 mm) { top_barrel = barrel() }
-  knuckle_top = extrude(knuckle_top_plan, 12 mm)
+  sketch knuckle_top_plan on xy(130.3 mm) { top_barrel = barrel() }
+  knuckle_top = extrude(knuckle_top_plan, 19.7 mm)
 
   // The tongue reaches forward to the tail hinge. Its 45 degree underside is the face that the tail pushes up against.
   // why: 45 degrees lets it print on its back without supports.
@@ -35,10 +35,10 @@ part "Spine" {
   sketch cheek_plan on yz {
     cheek = (polygon([[-12.77 mm, 2.77 mm], [17.20 mm, 32.73 mm], [17.20 mm, 39.00 mm], [-4.20 mm, 39.00 mm], [-7.00 mm, 35.00 mm], [-10.60 mm, 31.00 mm], [-11.13 mm, 26.00 mm], [-11.05 mm, 24.75 mm], [-11.22 mm, 23.87 mm], [-11.49 mm, 23.01 mm], [-11.84 mm, 22.18 mm], [-12.28 mm, 21.39 mm], [-12.79 mm, 20.66 mm], [-13.38 mm, 19.98 mm], [-14.04 mm, 19.36 mm], [-14.76 mm, 18.82 mm], [-15.53 mm, 18.36 mm], [-16.35 mm, 17.98 mm], [-17.20 mm, 17.68 mm], [-18.00 mm, 8.00 mm]]) & rect(10.2 mm, 23.4 mm, center: [-15 mm, 11.7 mm])) + (circle(d: 18 mm, center: [-18.00 mm, 8.00 mm]) & rect(40 mm, 30 mm, center: [-30.1 mm, 15.6 mm]))
   }
-  cheeks = extrude(cheek_plan, 6.4 mm, both: true)
+  cheeks = extrude(cheek_plan, 7 mm, both: true)
   // A thinner step above the cheeks, so that the thickness fades out.
   sketch step_plan on yz { step = polygon([[-12.77 mm, 2.77 mm], [17.20 mm, 32.73 mm], [17.20 mm, 39.00 mm], [-4.20 mm, 39.00 mm], [-7.00 mm, 35.00 mm], [-10.60 mm, 31.00 mm], [-11.13 mm, 26.00 mm], [-11.05 mm, 24.75 mm], [-11.22 mm, 23.87 mm], [-11.49 mm, 23.01 mm], [-11.84 mm, 22.18 mm], [-12.28 mm, 21.39 mm], [-12.79 mm, 20.66 mm], [-13.38 mm, 19.98 mm], [-14.04 mm, 19.36 mm], [-14.76 mm, 18.82 mm], [-15.53 mm, 18.36 mm], [-16.35 mm, 17.98 mm], [-17.20 mm, 17.68 mm], [-18.00 mm, 8.00 mm]]) & rect(12.6 mm, 27.6 mm, center: [-13.8 mm, 13.8 mm]) }
-  step = extrude(step_plan, 5.2 mm, both: true)
+  step = extrude(step_plan, 5.6 mm, both: true)
 
   // Shoulders spread the tongue's pull into the full width of the back wall.
   sketch shoulder_plan on xy(24 mm) { shoulder = polygon([[-2 mm, -5.5 mm], [2 mm, -5.5 mm], [3 mm, -4.2 mm], [7 mm, 0.5 mm], [7 mm, 8 mm], [-7 mm, 8 mm], [-7 mm, 0.5 mm], [-3 mm, -4.2 mm]]) }
@@ -56,18 +56,18 @@ part "Spine" {
   // The hinge pin drops in from the top and stops on the solid foot of the spine.
   sketch pin_plan on xy(150 mm) { pin = circle(d: hole_d) }
   pin_hole = cut(pin_plan, depth: 111 mm)
-  // A wider ring that the pin's split end springs into.
-  sketch catch_plan on xy(146.5 mm) { ring = circle(d: 7.6 mm) }
-  pin_catch = cut(catch_plan, depth: 3 mm)
+  // The top slopes on in line with the wings, so that the phone lies flat on it.
+  sketch ramp_plan on yz { ramp = polygon([[-14 mm, 128.60 mm], [2.27 mm, 151 mm], [-14 mm, 151 mm]]) }
+  ramp = cut(ramp_plan)
 
   // The tail turns on this hole.
   sketch eye_plan on yz { eye = circle(d: eye_d, center: [-18.00 mm, 8.00 mm]) }
   tail_hole = cut(eye_plan)
   // Four dimples for the tail's click bumps: folded, and open.
   // why: the open ones sit 2 degrees further on, so the click keeps pressing the tail home.
-  sketch dimple_right_plan on yz(3.2 mm) { dimples_right = repeat(circle(d: 3.4 mm), at: [[-18.20 mm, 13.60 mm], [-23.59 mm, 7.70 mm]]) }
+  sketch dimple_right_plan on yz(3.5 mm) { dimples_right = repeat(circle(d: 3.4 mm), at: [[-18.20 mm, 13.60 mm], [-23.59 mm, 7.70 mm]]) }
   dimple_right = cut(dimple_right_plan, depth: 0.6 mm)
-  sketch dimple_left_plan on yz(-2.6 mm) { dimples_left = repeat(circle(d: 3.4 mm), at: [[-18.20 mm, 13.60 mm], [-23.59 mm, 7.70 mm]]) }
+  sketch dimple_left_plan on yz(-2.9 mm) { dimples_left = repeat(circle(d: 3.4 mm), at: [[-18.20 mm, 13.60 mm], [-23.59 mm, 7.70 mm]]) }
   dimple_left = cut(dimple_left_plan, depth: 0.6 mm)
   soft_back = chamfer(edges(back.top + back.bottom, back.back), 0.8 mm)
 

@@ -1,0 +1,43 @@
+partdown 3
+part "Foot" {
+  material "PLA"
+  color "#c4532b"
+  made by print(walls: 4, infill: 25, supports: false)
+  or made by print(process: "SLS"), material "PA12"
+
+  param grip_d = 6.25 mm in 6..6.4 mm "Pin hole, a close fit for glue"
+  param slot_w = 4.8 mm in 4.6..5 mm "Slot around the tail"
+  param click = 0.3 mm in 0.2..0.5 mm "Height of the click bumps"
+
+  // A block that rolls about a pin near one corner. Each side that it can stand on is a different distance from the pin.
+  sketch tip_plan on yz { tip = path([95.69 mm, 5.45 mm], arc([87.48 mm, 49.64 mm], through: [93.79 mm, 27.96 mm]), line([119.36 mm, 47.95 mm]), arc([125.98 mm, 40.58 mm], through: [124.20 mm, 45.63 mm]), line([123.82 mm, 0]), line([101.63 mm, 0])) }
+  tip = extrude(tip_plan, 14 mm, both: true)
+  // Its edges flare over the wings' bevels.
+  sketch flare_right_plan on yz(7 mm) { flare_right = path([93.06 mm, 4.33 mm], arc([84.61 mm, 49.80 mm], through: [91.23 mm, 27.51 mm]), line([119.36 mm, 47.95 mm]), arc([125.98 mm, 40.58 mm], through: [124.20 mm, 45.63 mm]), line([123.82 mm, 0]), line([97.78 mm, 0])) }
+  lip_right = extrude(flare_right_plan, 0.6 mm, down: true)
+  sketch flare_right_low on yz(6.4 mm) { flare_right_2 = path([93.06 mm, 4.33 mm], arc([84.61 mm, 49.80 mm], through: [91.23 mm, 27.51 mm]), line([119.36 mm, 47.95 mm]), arc([125.98 mm, 40.58 mm], through: [124.20 mm, 45.63 mm]), line([123.82 mm, 0]), line([97.78 mm, 0])) }
+  flare_right = extrude(flare_right_low, 2.6 mm, down: true, draft: 45 deg)
+  sketch flare_left_plan on yz(-7 mm) { flare_left = path([93.06 mm, 4.33 mm], arc([84.61 mm, 49.80 mm], through: [91.23 mm, 27.51 mm]), line([119.36 mm, 47.95 mm]), arc([125.98 mm, 40.58 mm], through: [124.20 mm, 45.63 mm]), line([123.82 mm, 0]), line([97.78 mm, 0])) }
+  lip_left = extrude(flare_left_plan, 0.6 mm)
+  sketch flare_left_low on yz(-6.4 mm) { flare_left_2 = path([93.06 mm, 4.33 mm], arc([84.61 mm, 49.80 mm], through: [91.23 mm, 27.51 mm]), line([119.36 mm, 47.95 mm]), arc([125.98 mm, 40.58 mm], through: [124.20 mm, 45.63 mm]), line([123.82 mm, 0]), line([97.78 mm, 0])) }
+  flare_left = extrude(flare_left_low, 2.6 mm, draft: 45 deg)
+
+  // Two ears carry the pin.
+  sketch ear_plan on yz { ear = circle(d: 14 mm, center: [101.50 mm, 7.00 mm]) }
+  ears = extrude(ear_plan, 9.4 mm, both: true)
+  // The slot that the tail turns in. Its roof is the stop at both ends of the roll.
+  // why: when the foot stands tall, the weight on it presses this roof against the tail, so it cannot fold away.
+  sketch slot_plan on yz { slot = polygon([[61.50 mm, -9.00 mm], [146.50 mm, -9.00 mm], [146.50 mm, 21.42 mm], [102.50 mm, 14.38 mm], [99.45 mm, 14.25 mm], [61.50 mm, 26.96 mm]]) }
+  slot = cut(slot_plan, depth: slot_w, both: true)
+  sketch grip_plan on yz { grip = circle(d: grip_d, center: [101.50 mm, 7.00 mm]) }
+  grip_hole = cut(grip_plan)
+  // Two small bumps click into dimples in the tail at each of the three settings.
+  sketch bump_right_plan on yz(slot_w / 2) { bump_right = circle(d: 2.2 mm, center: [97.93 mm, 10.57 mm]) }
+  bump_right = extrude(bump_right_plan, click, down: true, draft: 60 deg)
+  sketch bump_left_plan on yz(-slot_w / 2) { bump_left = circle(d: 2.2 mm, center: [97.93 mm, 10.57 mm]) }
+  bump_left = extrude(bump_left_plan, click, draft: 60 deg)
+
+  frame axis = place(origin: [0, 101.50 mm, 7.00 mm], z: [-1, 0, 0], x: [0, 1, 0])
+  frame pin_seat = place(origin: [-4.5 mm, 101.50 mm, 7.00 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame print_bed = place(tip.side(tip_plan.tip.seg[1]), at: [0, 0])
+}

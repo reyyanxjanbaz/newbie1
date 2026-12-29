@@ -1,34 +1,25 @@
 partdown 3
 part "Tail" {
   material "PLA"
-  color "#b4532a"
+  color "#c4532b"
   made by print(walls: 4, infill: 25, supports: false)
   or made by print(process: "SLS"), material "PA12"
 
   param hole_d = 6.2 mm in 6..6.4 mm "Pin hole on the head side"
-  param grip_d = 6.05 mm in 5.9..6.2 mm "Pin hole on the far side"
-  param click = 0.45 mm in 0.2..0.6 mm "Height of the click bumps"
+  param grip_d = 6.25 mm in 6..6.4 mm "Pin hole on the far side"
+  param click = 0.4 mm in 0.2..0.6 mm "Height of the click bumps"
   param web = 4.4 mm in 3.6..4.4 mm "Thickness between the wings"
 
-  // The long blade. It lies between the wings when folded and reaches back as the rear foot when open.
+  // The long blade. It lies between the wings when folded and carries the rolling foot at its end.
   // why: its underside is one straight line, so that it prints standing on it.
   sketch blade_plan on yz {
-    blade = path([-9.00 mm, 0], line([-8.99 mm, 5.29 mm]), line([4.53 mm, 18.97 mm]), spline([[9.50 mm, 20.30 mm], [34.00 mm, 19.60 mm], [66.00 mm, 18.80 mm], [98.00 mm, 20.60 mm]]), line([110 mm, 24 mm]), line([116 mm, 0]))
+    blade = path([-9.00 mm, 0], line([-8.99 mm, 5.29 mm]), line([4.53 mm, 18.97 mm]), spline([[9.50 mm, 20.30 mm], [34.00 mm, 22.20 mm], [66.00 mm, 22.00 mm], [86.00 mm, 18.80 mm]]), line([99.33 mm, 13.65 mm]), line([101.50 mm, 7.00 mm]), line([101.50 mm, 0]))
   }
   blade = extrude(blade_plan, web, both: true)
 
-  // The thick tip: the corner of the folded slab, the finger grip and the rear foot.
-  sketch tip_plan on yz { tip = path([96.95 mm, 14.84 mm], arc([89.13 mm, 49.56 mm], through: [94.39 mm, 32.50 mm]), line([119.36 mm, 47.95 mm]), arc([125.98 mm, 40.58 mm], through: [124.20 mm, 45.63 mm]), line([123.82 mm, 0]), line([119.76 mm, 0])) }
-  tip = extrude(tip_plan, 14 mm, both: true)
-  // Its edges flare over the wings' bevels.
-  sketch flare_right_plan on yz(7 mm) { flare_right = path([94.43 mm, 13.37 mm], arc([86.27 mm, 49.71 mm], through: [91.86 mm, 31.88 mm]), line([119.36 mm, 47.95 mm]), arc([125.98 mm, 40.58 mm], through: [124.20 mm, 45.63 mm]), line([123.82 mm, 0]), line([114.99 mm, 0])) }
-  lip_right = extrude(flare_right_plan, 0.6 mm, down: true)
-  sketch flare_right_low on yz(6.4 mm) { flare_right_2 = path([94.43 mm, 13.37 mm], arc([86.27 mm, 49.71 mm], through: [91.86 mm, 31.88 mm]), line([119.36 mm, 47.95 mm]), arc([125.98 mm, 40.58 mm], through: [124.20 mm, 45.63 mm]), line([123.82 mm, 0]), line([114.99 mm, 0])) }
-  flare_right = extrude(flare_right_low, 2.6 mm, down: true, draft: 45 deg)
-  sketch flare_left_plan on yz(-7 mm) { flare_left = path([94.43 mm, 13.37 mm], arc([86.27 mm, 49.71 mm], through: [91.86 mm, 31.88 mm]), line([119.36 mm, 47.95 mm]), arc([125.98 mm, 40.58 mm], through: [124.20 mm, 45.63 mm]), line([123.82 mm, 0]), line([114.99 mm, 0])) }
-  lip_left = extrude(flare_left_plan, 0.6 mm)
-  sketch flare_left_low on yz(-6.4 mm) { flare_left_2 = path([94.43 mm, 13.37 mm], arc([86.27 mm, 49.71 mm], through: [91.86 mm, 31.88 mm]), line([119.36 mm, 47.95 mm]), arc([125.98 mm, 40.58 mm], through: [124.20 mm, 45.63 mm]), line([123.82 mm, 0]), line([114.99 mm, 0])) }
-  flare_left = extrude(flare_left_low, 2.6 mm, draft: 45 deg)
+  // The hub of the rolling foot.
+  sketch foot_hub_plan on yz { foot_hub = circle(d: 14.00 mm, center: [101.50 mm, 7.00 mm]) }
+  foot_hub = extrude(foot_hub_plan, web, both: true)
 
   // Two prongs straddle the spine.
   sketch prong_plan on yz {
@@ -37,17 +28,17 @@ part "Tail" {
     prong = round_end + arm
   }
   prongs = extrude(prong_plan, 14 mm, both: true)
-  sketch slot_plan on xz(49 mm) { slot = rect(7 mm, 40 mm, center: [0, 15 mm]) }
+  sketch slot_plan on xz(49 mm) { slot = rect(7.5 mm, 40 mm, center: [0, 15 mm]) }
   slot = cut(slot_plan, depth: 42 mm)
   // why: the slot's lower corner is cut back, which leaves room for a thicker neck on the spine.
   sketch heel_plan on yz { heel = polygon([[-9 mm, -1 mm], [-2.7 mm, -1 mm], [-9 mm, 5.3 mm]]) }
-  heel = cut(heel_plan, depth: 7 mm, both: true)
+  heel = cut(heel_plan, depth: 7.3 mm, both: true)
   // The slot ends in a 45 degree face, just clear of the spine.
   // why: the tail stops against the spine only behind the prongs, where the longer lever makes the force smallest.
   sketch stop_plan on yz { stop = polygon([[-9.58 mm, 4.27 mm], [-2.63 mm, 11.73 mm], [-2.60 mm, 40.00 mm], [-9.60 mm, 40.00 mm]]) }
   stop_face = cut(stop_plan, depth: 4.8 mm, both: true)
   sketch stop_low_plan on yz { stop_low = polygon([[-9.58 mm, 4.27 mm], [-2.63 mm, 11.73 mm], [-2.60 mm, 14.40 mm], [-9.60 mm, 14.40 mm]]) }
-  stop_low = cut(stop_low_plan, depth: 7 mm, both: true)
+  stop_low = cut(stop_low_plan, depth: 7.3 mm, both: true)
   // Rounds the inside corners where the prongs join the rest, so that no crack starts there.
   root_round = fillet(edges(stop_low.wall(stop_low.edge[0]), stop_low.start + stop_low.floor) + edges(heel.wall(heel.edge[1]), heel.start + heel.floor) + edges(slot.floor, slot.walls), 0.9 mm)
 
@@ -61,10 +52,10 @@ part "Tail" {
 
   // Two wedges like the bow of a boat. As the tail comes up they slide between the wings and spread them.
   // why: the bow ends in a short flat, so that pinching the open wings cannot push the tail back out.
-  sketch wedge_right_plan on yz(2.75 mm) { wedge_right = polygon([[-5.20 mm, 14.60 mm], [-9.70 mm, 14.60 mm], [-9.70 mm, 22.60 mm], [-20.32 mm, 28.23 mm], [-20.34 mm, 31.39 mm], [-16.54 mm, 31.41 mm], [-16.57 mm, 37.01 mm], [-8.47 mm, 37.05 mm], [-7.06 mm, 35.66 mm], [-5.36 mm, 35.67 mm]]) }
-  wedge_right = extrude(wedge_right_plan, 4.25 mm)
+  sketch wedge_right_plan on yz(3 mm) { wedge_right = polygon([[-5.20 mm, 14.60 mm], [-9.70 mm, 14.60 mm], [-9.70 mm, 22.60 mm], [-20.32 mm, 28.23 mm], [-20.34 mm, 31.39 mm], [-16.54 mm, 31.41 mm], [-16.57 mm, 37.01 mm], [-8.47 mm, 37.05 mm], [-7.06 mm, 35.66 mm], [-5.36 mm, 35.67 mm]]) }
+  wedge_right = extrude(wedge_right_plan, 4 mm)
   sketch wedge_left_plan on yz(-7 mm) { wedge_left = polygon([[-5.20 mm, 14.60 mm], [-9.70 mm, 14.60 mm], [-9.70 mm, 22.60 mm], [-20.32 mm, 28.23 mm], [-20.34 mm, 31.39 mm], [-16.54 mm, 31.41 mm], [-16.57 mm, 37.01 mm], [-8.47 mm, 37.05 mm], [-7.06 mm, 35.66 mm], [-5.36 mm, 35.67 mm]]) }
-  wedge_left = extrude(wedge_left_plan, 4.25 mm)
+  wedge_left = extrude(wedge_left_plan, 4 mm)
   // The lower half is wider, so that it opens the wings before the upper half reaches their ribs.
   sketch bow_low_plan on xy(31.7 mm) {
     bow_low_right = polygon([[7.20 mm, -5.72 mm], [6.25 mm, -5.72 mm], [6.25 mm, -9.92 mm], [5.35 mm, -13.32 mm], [2.60 mm, -20.52 mm], [2.60 mm, -22.12 mm], [9.00 mm, -22.12 mm], [9.00 mm, -7.12 mm]])
@@ -77,11 +68,28 @@ part "Tail" {
   }
   bow = cut(bow_plan, depth: 8.30 mm)
 
+  // The foot turns on this hole.
+  sketch foot_eye_plan on yz { foot_eye = circle(d: hole_d, center: [101.50 mm, 7.00 mm]) }
+  foot_eye = cut(foot_eye_plan)
+  // Dimples for the clicks of the foot.
+  sketch dimple_plan on yz(2.2 mm) {
+    dimple_1 = circle(d: 2.6 mm, center: [97.93 mm, 10.57 mm])
+    dimple_2 = circle(d: 2.6 mm, center: [105.21 mm, 10.42 mm])
+    dimple_3 = circle(d: 2.6 mm, center: [104.45 mm, 2.90 mm])
+  }
+  dimples_right = cut(dimple_plan, depth: 0.35 mm)
+  sketch dimple_left_plan on yz(-1.85 mm) {
+    dimple_1 = circle(d: 2.6 mm, center: [97.93 mm, 10.57 mm])
+    dimple_2 = circle(d: 2.6 mm, center: [105.21 mm, 10.42 mm])
+    dimple_3 = circle(d: 2.6 mm, center: [104.45 mm, 2.90 mm])
+  }
+  dimples_left = cut(dimple_left_plan, depth: 0.35 mm)
+
   // Click bumps, which hold the tail at either end of its swing.
-  frame click_right = place(origin: [3.5 mm, -18.00 mm, 12.80 mm], z: [-1, 0, 0], x: [0, 1, 0])
+  frame click_right = place(origin: [3.75 mm, -18.00 mm, 12.80 mm], z: [-1, 0, 0], x: [0, 1, 0])
   sketch bump_right_plan on click_right { bump_right = circle(d: 2.8 mm) }
   bump_right = extrude(bump_right_plan, click, draft: 65 deg)
-  frame click_left = place(origin: [-3.5 mm, -18.00 mm, 12.80 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame click_left = place(origin: [-3.75 mm, -18.00 mm, 12.80 mm], z: [1, 0, 0], x: [0, 1, 0])
   sketch bump_left_plan on click_left { bump_left = circle(d: 2.8 mm) }
   bump_left = extrude(bump_left_plan, click, draft: 65 deg)
 
@@ -94,6 +102,7 @@ part "Tail" {
   head_seat = cut(head_plan, depth: 1 mm)
 
   frame axis = place(origin: [0, -18.00 mm, 7.20 mm], z: [1, 0, 0], x: [0, -0.053235, -0.998582])
+  frame foot_axis = place(origin: [0, 101.50 mm, 7.00 mm], z: [-1, 0, 0], x: [0, 1, 0])
   frame pin_seat = place(origin: [6 mm, -18.00 mm, 7.20 mm], z: [1, 0, 0], x: [0, 1, 0])
   frame print_bed = place(blade.bottom, at: [0, 0])
 }

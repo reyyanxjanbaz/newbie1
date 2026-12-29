@@ -1,0 +1,20 @@
+partdown 3
+part "Foot pin" {
+  material "PLA"
+  color "#e4dccd"
+  made by print(walls: 4, infill: 100, supports: false)
+  or made by cut, material "304 stainless"
+
+  param pin_d = 6 mm in 5.9..6.1 mm "Pin diameter"
+
+  // A short plain pin. A drop of glue holds it in the foot, and the tail turns on it.
+  sketch shaft_plan on xy { shaft = circle(d: pin_d) }
+  shaft = extrude(shaft_plan, 9 mm)
+  noses = chamfer(edges(shaft.start, shaft.sides) + edges(shaft.end, shaft.sides), 0.5 mm)
+  // why: a flat side, so that it prints lying down and its layers run along it.
+  sketch flat_plan on xz(-2.7 mm) { flat = rect(12 mm, 40 mm) }
+  flat = cut(flat_plan, depth: 4 mm)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 2.7 mm, 4.5 mm], z: [0, 1, 0])
+}

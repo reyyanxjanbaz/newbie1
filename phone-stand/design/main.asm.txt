@@ -6,15 +6,22 @@ assembly "Wren phone riser" {
   use tail = part("tail.part")
   use hinge_pin = part("hinge_pin.part")
   use tail_pin = part("tail_pin.part")
+  use foot = part("foot.part")
+  use foot_pin = part("foot_pin.part")
 
   // The tail swings from folded (0) round the front to the back.
   joint tail_swing = revolute(spine.tail_axis, tail.axis, same_way: true, limit: 0..266.63 deg, at: 266.63 deg)
   // The wings open like a book.
   joint right_open = revolute(spine.hinge, right_wing.hinge, same_way: true, limit: 0..28 deg, at: 28 deg)
   joint left_open = revolute(spine.hinge, left_wing.hinge, same_way: true, limit: -28..0 deg, at: -28 deg)
+  // The foot rolls from its low side to its tall side.
+  joint foot_roll = revolute(tail.foot_axis, foot.axis, same_way: true, limit: 0..189.9 deg, at: 0 deg)
+  joint foot_pin_fit = fixed(foot.pin_seat, foot_pin.seat, same_way: true)
   joint pin_fit = fixed(spine.pin_seat, hinge_pin.seat, same_way: true)
   joint tail_pin_fit = fixed(tail.pin_seat, tail_pin.seat, same_way: true)
 
-  pose folded = [tail_swing: 0 deg, right_open: 0 deg, left_open: 0 deg]
-  pose standing = [tail_swing: 266.63 deg, right_open: 28 deg, left_open: -28 deg]
+  pose folded = [tail_swing: 0 deg, right_open: 0 deg, left_open: 0 deg, foot_roll: 0 deg]
+  pose standing = [tail_swing: 266.63 deg, right_open: 28 deg, left_open: -28 deg, foot_roll: 0 deg]
+  pose middle = [tail_swing: 266.63 deg, right_open: 28 deg, left_open: -28 deg, foot_roll: 92.3 deg]
+  pose upright = [tail_swing: 266.63 deg, right_open: 28 deg, left_open: -28 deg, foot_roll: 189.3 deg]
 }

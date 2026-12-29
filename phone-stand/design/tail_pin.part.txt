@@ -1,7 +1,7 @@
 partdown 3
 part "Tail pin" {
   material "PLA"
-  color "#e4d8c3"
+  color "#e4dccd"
   made by print(walls: 4, infill: 100, supports: false)
   or made by cut, material "304 stainless", warning "A plain 6 mm rod has no head, so it needs a drop of glue at each end"
 

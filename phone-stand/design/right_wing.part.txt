@@ -1,7 +1,7 @@
 partdown 3
 part "Right wing" {
   material "PLA"
-  color "#e4d8c3"
+  color "#e4dccd"
   made by print(walls: 4, infill: 100, supports: false)
   or made by print(process: "SLS"), material "PA12"
 
@@ -9,19 +9,19 @@ part "Right wing" {
   param round_r = 0.5 mm in 0.3..0.8 mm "Edge softness"
 
   // The whole wing is one flat plate. Its outline holds the foot, the leg, the seat and the backrest.
-  // why: the underside clears the tail as it swings through, and the 27 degree backrest and its seat are cut for a wing opened 28 degrees.
+  // why: the underside clears the tail as it swings through, and the backrest leans 36 degrees once the wing stands 28 degrees open.
   sketch outline_plan on yz(2.4 mm) {
-    outline = path([-7.50 mm, 39.20 mm], line([-9.90 mm, 34.70 mm]), line([-9.90 mm, 28.20 mm]), line([-44.35 mm, 28.20 mm]), arc([-51.20 mm, 8.00 mm], through: [-49.44 mm, 18.67 mm]), line([-50.40 mm, 0.80 mm]), line([-51.60 mm, 0.80 mm]), line([-51.60 mm, 0]), line([-66.00 mm, 0]), line([-66.00 mm, 111.95 mm]), arc([-57.00 mm, 115.65 mm], through: [-61.54 mm, 113.90 mm]), line([-57.60 mm, 92.80 mm]), line([-50.08 mm, 89.40 mm]), line([-15.11 mm, 150.00 mm]), line([-7.50 mm, 150.00 mm]))
+    outline = path([-7.50 mm, 39.20 mm], line([-9.90 mm, 34.70 mm]), line([-9.90 mm, 28.20 mm]), line([-44.35 mm, 28.20 mm]), arc([-51.20 mm, 8.00 mm], through: [-49.44 mm, 18.67 mm]), line([-50.40 mm, 0.80 mm]), line([-51.60 mm, 0.80 mm]), line([-51.60 mm, 0]), line([-66.00 mm, 0]), line([-66.00 mm, 109.30 mm]), line([-65.00 mm, 110.00 mm]), line([-62.60 mm, 111.00 mm]), line([-60.90 mm, 97.00 mm]), line([-59.20 mm, 91.70 mm]), line([-50.50 mm, 86.50 mm]), line([-11.00 mm, 134.50 mm]), line([-7.50 mm, 134.50 mm]))
   }
   plate = extrude(outline_plan, 4.6 mm)
 
   // Rounds the front corners that a hand or a bag meets.
   corner_low = fillet(edges(plate.side(outline.seg[7]), plate.side(outline.seg[8])), 2.5 mm)
-  corner_lip = fillet(edges(plate.side(outline.seg[9]), plate.side(outline.seg[10])), 1.5 mm)
-  seat_root = fillet(edges(plate.side(outline.seg[10]) + plate.side(outline.seg[12]), plate.side(outline.seg[11])), 1.2 mm)
+  corner_lip = fillet(edges(plate.side(outline.seg[10]), plate.side(outline.seg[11])), 1.2 mm)
+  seat_root = fillet(edges(plate.side(outline.seg[12]) + plate.side(outline.seg[14]), plate.side(outline.seg[13])), 1.2 mm)
 
   // The raked seam: the tail tip overlaps this bevel when folded, which is meant to keep the wings shut.
-  seam_bevel = chamfer(edges(plate.side(outline.seg[12]) + plate.side(outline.seg[9]), plate.end), 3.2 mm)
+  seam_bevel = chamfer(edges(plate.side(outline.seg[14]) + plate.side(outline.seg[10]), plate.end), 3.2 mm)
 
   // A shallow seat for a strip of stick-on rubber, trapped between two steps so that it cannot creep.
   sketch pad_low_plan on xy(0.5 mm) { pad = rect(8 mm, 10 mm, center: [4.70 mm, -57.4 mm]) }
@@ -33,16 +33,16 @@ part "Right wing" {
   let barrel_low = formula(is: circle(d: 14 mm) + polygon([[7.00 mm, 0], [7.00 mm, -9.80 mm], [0.25 mm, -9.80 mm], [0.25 mm, -7.00 mm], [-1.00 mm, -5.00 mm], [0, 0]]))
   let jaw = formula(is: circle(d: 14 mm) & polygon([[0, 0], [0.73 mm, -10.47 mm], [8.04 mm, -6.75 mm], [10.34 mm, 1.82 mm], [4.93 mm, 9.27 mm]]))
   sketch knuckle_1_plan on xy(39.20 mm) { barrel_1 = barrel_low() }
-  knuckle_1 = extrude(knuckle_1_plan, 4.95 mm)
+  knuckle_1 = extrude(knuckle_1_plan, 5.15 mm)
   sketch knuckle_2_plan on xy(57.80 mm) { barrel_2 = barrel() }
   knuckle_2 = extrude(knuckle_2_plan, 5.20 mm)
   sketch knuckle_3_plan on xy(76.30 mm) { barrel_3 = barrel() }
   knuckle_3 = extrude(knuckle_3_plan, 20.70 mm)
-  sketch knuckle_4_plan on xy(121.30 mm) { barrel_4 = barrel() }
-  knuckle_4 = extrude(knuckle_4_plan, 16.40 mm)
+  sketch knuckle_4_plan on xy(114.80 mm) { barrel_4 = barrel() }
+  knuckle_4 = extrude(knuckle_4_plan, 15.20 mm)
 
   // A rib fills the space between the wings beside the hinge. The tail's wedges push on its foot, and it takes the bending when a hand pinches the open wings.
-  sketch rib_plan on yz(0.25 mm) { rib = polygon([[-10.90 mm, 31.00 mm], [-12.00 mm, 31.00 mm], [-12.00 mm, 134.00 mm], [-9.60 mm, 140.00 mm], [-9.60 mm, 38.60 mm], [-9.60 mm, 33.40 mm]]) }
+  sketch rib_plan on yz(0.25 mm) { rib = polygon([[-10.90 mm, 31.00 mm], [-12.00 mm, 31.00 mm], [-12.00 mm, 126.50 mm], [-9.60 mm, 131.50 mm], [-9.60 mm, 38.60 mm], [-9.60 mm, 33.40 mm]]) }
   rib = extrude(rib_plan, 2.15 mm)
   // A lead-in bevel on the edge that the wedges meet first.
   sketch lead_plan on xy(32 mm) { lead = polygon([[2.20 mm, -11.80 mm], [3.10 mm, -9.70 mm], [2.20 mm, -9.70 mm]]) }
@@ -66,25 +66,18 @@ part "Right wing" {
   // Jaws between the two wings: they meet when the wings stand 56 degrees apart, which is the open stop.
   sketch jaw_1_plan on xy(96.50 mm) { jaw_1 = jaw() }
   jaw_1 = extrude(jaw_1_plan, 4.5 mm)
-  sketch jaw_2_plan on xy(117.30 mm) { jaw_2 = jaw() }
+  sketch jaw_2_plan on xy(110.80 mm) { jaw_2 = jaw() }
   jaw_2 = extrude(jaw_2_plan, 4.5 mm)
 
   // The hinge pin runs through every knuckle.
   sketch pin_plan on xy(20 mm) { pin = circle(d: hole_d) }
   pin_hole = cut(pin_plan)
-
-  // Shallow arcs, all centred on the tail hinge, so the pattern lines up with the swing of the tail.
-  sketch bars_plan on plate.end {
-    bar_1a = stroke([-31.63 mm, 108.08 mm], arc([-12.00 mm, 108.82 mm], through: [-21.84 mm, 108.93 mm]), width: 0.7 mm)
-    bar_2a = stroke([-38.18 mm, 96.73 mm], arc([-12.00 mm, 98.80 mm], through: [-25.17 mm, 98.72 mm]), width: 0.7 mm)
-    bar_3a = stroke([-62.00 mm, 76.01 mm], arc([-12.00 mm, 88.78 mm], through: [-38.04 mm, 86.48 mm]), width: 0.7 mm)
-    bar_4a = stroke([-62.00 mm, 63.72 mm], arc([-12.00 mm, 78.75 mm], through: [-38.43 mm, 76.00 mm]), width: 0.7 mm)
-    bar_5a = stroke([-62.00 mm, 50.25 mm], arc([-12.00 mm, 68.70 mm], through: [-39.12 mm, 65.23 mm]), width: 0.7 mm)
-  }
-  bars = cut(bars_plan, depth: 0.4 mm)
+  // A pocket for the hinge of the rolling foot, which hides between the wings when folded. It follows the swing of the tail.
+  sketch room_plan on yz(5.00 mm) { room = (circle(d: 254.00 mm, center: [-18.00 mm, 8.00 mm]) - circle(d: 224.00 mm, center: [-18.00 mm, 8.00 mm])) & rect(60 mm, 40 mm, center: [-54.16 mm, 127.34 mm]) + circle(d: 15 mm, center: [-24.16 mm, 127.34 mm]) }
+  room = cut(room_plan, depth: 2.6 mm)
 
   // Softens the edges that fingers and the phone touch.
-  soft_inner = fillet(edges(plate.start, plate.side(outline.seg[10]) + plate.side(outline.seg[11]) + plate.side(outline.seg[12]) + plate.side(outline.seg[9]) + plate.side(outline.seg[8])), round_r)
+  soft_inner = fillet(edges(plate.start, plate.side(outline.seg[12]) + plate.side(outline.seg[13]) + plate.side(outline.seg[8])), round_r)
   soft_outer = chamfer(edges(plate.end, plate.side(outline.seg[8]) + plate.side(outline.seg[4])+ plate.side(outline.seg[3])), 0.6 mm)
 
   frame hinge = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
