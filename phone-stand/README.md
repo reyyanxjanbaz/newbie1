@@ -44,8 +44,8 @@ Typical PLA print, brief load. The target was 2 times the load.
 | Load | Margin |
 |---|---|
 | 15 N finger pinch on the open wings (right / left) | 2.05 / 2.06 |
-| Hand leaning on it, held by the spine's hinge | 2.11 |
-| Hand leaning on it, held by the tail | 2.33 |
+| Hand leaning on it, 40 N (about 4 kg), checked in the spine | 2.11 |
+| The same lean, checked in the tail | 2.33 |
 | Phone lip caught or knocked, about 22 N | 3.17 |
 
 A poor print could break at close to the 15 N pinch itself.
