@@ -1,0 +1,27 @@
+partdown 3
+part "Hinge pin" {
+  material "PLA"
+  color "#4a382c"
+  made by print(walls: 4, infill: 100, supports: false)
+  or made by cut, material "304 stainless", warning "A plain 6 mm rod has no catch, so it needs a drop of glue at the top"
+
+  param pin_d = 6 mm in 5.8..6.2 mm "Pin diameter"
+  param length = 110.1 mm in 107..110.3 mm "Length"
+
+  // A plain round pin with a rounded nose.
+  sketch rod_plan on xy { rod = circle(d: pin_d) }
+  rod = extrude(rod_plan, length)
+  nose = chamfer(edges(rod.start, rod.sides), 0.7 mm)
+  // Two barbs near the top spring into the ring inside the spine.
+  sketch barb_plan on xz { barb = polygon([[0, 104.4 mm], [3 mm, 104.4 mm], [3.5 mm, 105.2 mm], [3.5 mm, 106.1 mm], [3 mm, 107.1 mm], [0, 107.1 mm]]) }
+  barb = revolve(barb_plan, axis: y)
+  // The split lets the end squeeze in as it is pushed home.
+  sketch split_plan on xz { split = rect(0.9 mm, 24 mm, center: [0, length - 10 mm]) }
+  split = cut(split_plan)
+  // why: a flat along the whole pin, so that it prints lying down and its layers run along it.
+  sketch flat_plan on xz(-2.7 mm) { flat = rect(12 mm, 260 mm, center: [0, 60 mm]) }
+  flat = cut(flat_plan, depth: 3 mm)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 2.7 mm, 55 mm], z: [0, 1, 0])
+}

@@ -1,0 +1,23 @@
+partdown 3
+part "Tail pin" {
+  material "PLA"
+  color "#e4d8c3"
+  made by print(walls: 4, infill: 100, supports: false)
+  or made by cut, material "304 stainless", warning "A plain 6 mm rod has no head, so it needs a drop of glue at each end"
+
+  param pin_d = 6 mm in 5.9..6.1 mm "Pin diameter"
+
+  // The shaft, seen from the head.
+  sketch shaft_plan on xy(-11.6 mm) { shaft = circle(d: pin_d) }
+  shaft = extrude(shaft_plan, 11.7 mm)
+  nose = chamfer(edges(shaft.start, shaft.sides), 0.6 mm)
+  // The head fills its recess in the tail like a small round eye.
+  sketch head_plan on xy { head = circle(d: 9.2 mm) }
+  head = extrude(head_plan, 0.9 mm)
+  // why: a flat side, so that it prints lying down and its layers run along it.
+  sketch flat_plan on xz(-2.7 mm) { flat = rect(12 mm, 40 mm) }
+  flat = cut(flat_plan, depth: 4 mm)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 2.7 mm, -5 mm], z: [0, 1, 0])
+}
