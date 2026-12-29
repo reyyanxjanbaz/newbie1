@@ -8,8 +8,8 @@ part "Tail pin" {
   param pin_d = 6 mm in 5.9..6.1 mm "Pin diameter"
 
   // The shaft, seen from the head.
-  sketch shaft_plan on xy(-11.6 mm) { shaft = circle(d: pin_d) }
-  shaft = extrude(shaft_plan, 11.7 mm)
+  sketch shaft_plan on xy(-15.2 mm) { shaft = circle(d: pin_d) }
+  shaft = extrude(shaft_plan, 15.3 mm)
   nose = chamfer(edges(shaft.start, shaft.sides), 0.6 mm)
   // The head fills its recess in the tail like a small round eye.
   sketch head_plan on xy { head = circle(d: 9.2 mm) }

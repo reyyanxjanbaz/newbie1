@@ -6,43 +6,40 @@ part "Right wing" {
   or made by print(process: "SLS"), material "PA12"
 
   param hole_d = 6.4 mm in 6.2..6.8 mm "Hinge hole"
-  param round_r = 0.5 mm in 0.3..0.8 mm "Edge softness"
 
-  // The whole wing is one flat plate. Its outline holds the foot, the leg, the seat and the backrest.
-  // why: the underside clears the tail as it swings through, and the backrest leans 36 degrees once the wing stands 28 degrees open.
-  sketch outline_plan on yz(2.4 mm) {
-    outline = path([-7.50 mm, 39.20 mm], line([-9.90 mm, 34.70 mm]), line([-9.90 mm, 28.20 mm]), line([-44.35 mm, 28.20 mm]), arc([-51.20 mm, 8.00 mm], through: [-49.44 mm, 18.67 mm]), line([-50.40 mm, 0.80 mm]), line([-51.60 mm, 0.80 mm]), line([-51.60 mm, 0]), line([-66.00 mm, 0]), line([-66.00 mm, 109.30 mm]), line([-65.00 mm, 110.00 mm]), line([-62.60 mm, 111.00 mm]), line([-60.90 mm, 97.00 mm]), line([-59.20 mm, 91.70 mm]), line([-50.50 mm, 86.50 mm]), line([-11.00 mm, 134.50 mm]), line([-7.50 mm, 134.50 mm]))
-  }
-  plate = extrude(outline_plan, 4.6 mm)
-
-  // Rounds the front corners that a hand or a bag meets.
-  corner_low = fillet(edges(plate.side(outline.seg[7]), plate.side(outline.seg[8])), 2.5 mm)
-  corner_lip = fillet(edges(plate.side(outline.seg[10]), plate.side(outline.seg[11])), 1.2 mm)
-  seat_root = fillet(edges(plate.side(outline.seg[12]) + plate.side(outline.seg[14]), plate.side(outline.seg[13])), 1.2 mm)
-
-  // The raked seam: the tail tip overlaps this bevel when folded, which is meant to keep the wings shut.
-  seam_bevel = chamfer(edges(plate.side(outline.seg[14]) + plate.side(outline.seg[10]), plate.end), 3.2 mm)
+  // The wing is one flat plate: a leg in front, a column behind, and a clear path above for the arm.
+  // why: its outer face is flat from end to end, so that it prints lying on it without supports.
+  sketch plate_plan on yz(4.20 mm) { body = polygon([[-51.20 mm, 8.00 mm], [-50.40 mm, 0.80 mm], [-51.60 mm, 0.80 mm], [-51.60 mm, 0.00 mm], [-66.00 mm, 0.00 mm], [-66.00 mm, 66.97 mm], [-65.92 mm, 67.74 mm], [-65.69 mm, 68.44 mm], [-65.17 mm, 69.27 mm], [-64.53 mm, 69.85 mm], [-63.74 mm, 70.27 mm], [-62.78 mm, 70.49 mm], [-32.50 mm, 70.50 mm], [-31.77 mm, 70.55 mm], [-31.05 mm, 70.72 mm], [-29.93 mm, 71.21 mm], [-28.96 mm, 71.96 mm], [-28.21 mm, 72.93 mm], [-27.72 mm, 74.05 mm], [-27.51 mm, 75.26 mm], [-27.53 mm, 76.90 mm], [-27.73 mm, 77.88 mm], [-28.12 mm, 78.80 mm], [-29.18 mm, 80.40 mm], [-29.37 mm, 80.94 mm], [-29.49 mm, 81.58 mm], [-29.49 mm, 89.09 mm], [-29.33 mm, 89.93 mm], [-28.97 mm, 90.71 mm], [-28.32 mm, 91.48 mm], [-20.22 mm, 98.78 mm], [-19.56 mm, 99.26 mm], [-18.82 mm, 99.57 mm], [-13.95 mm, 100.90 mm], [-12.79 mm, 100.92 mm], [-11.79 mm, 100.62 mm], [-11.16 mm, 100.23 mm], [-10.58 mm, 99.66 mm], [-10.17 mm, 99.03 mm], [-9.89 mm, 98.26 mm], [-9.80 mm, 97.49 mm], [-9.80 mm, 87.52 mm], [-9.74 mm, 86.78 mm], [-9.58 mm, 86.06 mm], [-9.19 mm, 85.14 mm], [-8.79 mm, 84.51 mm], [-8.13 mm, 83.71 mm], [-7.80 mm, 83.13 mm], [-7.59 mm, 82.49 mm], [-7.50 mm, 81.82 mm], [-7.50 mm, 39.20 mm], [-9.90 mm, 34.70 mm], [-9.90 mm, 28.20 mm], [-44.35 mm, 28.20 mm], [-49.44 mm, 18.67 mm]]) }
+  plate = extrude(plate_plan, 4.60 mm)
+  // It is thicker beside the hinge, where the tail's wedges push.
+  sketch flange_plan on yz(2.40 mm) { flange = polygon([[-14.00 mm, 28.20 mm], [-14.00 mm, 100.89 mm], [-13.48 mm, 100.96 mm], [-12.40 mm, 100.84 mm], [-11.34 mm, 100.36 mm], [-10.90 mm, 100.00 mm], [-10.47 mm, 99.52 mm], [-9.97 mm, 98.55 mm], [-9.80 mm, 97.49 mm], [-9.80 mm, 87.52 mm], [-9.74 mm, 86.78 mm], [-9.58 mm, 86.06 mm], [-9.19 mm, 85.14 mm], [-8.79 mm, 84.51 mm], [-8.13 mm, 83.71 mm], [-7.80 mm, 83.13 mm], [-7.59 mm, 82.49 mm], [-7.51 mm, 81.94 mm], [-7.50 mm, 39.20 mm], [-9.90 mm, 34.70 mm], [-9.90 mm, 28.20 mm]]) }
+  flange = extrude(flange_plan, 6.40 mm)
+  // Its top is thinner, where the arm overlaps it and turns.
+  sketch lap_plan on yz(5.70 mm) { lap = polygon([[-28.70 mm, 78.00 mm], [-28.93 mm, 78.03 mm], [-29.14 mm, 78.13 mm], [-29.32 mm, 78.29 mm], [-29.44 mm, 78.49 mm], [-29.50 mm, 78.80 mm], [-29.52 mm, 97.19 mm], [-28.99 mm, 99.91 mm], [-29.05 mm, 100.07 mm], [-29.16 mm, 100.20 mm], [-30.06 mm, 100.75 mm], [-30.78 mm, 101.29 mm], [-31.56 mm, 101.99 mm], [-32.34 mm, 102.89 mm], [-32.79 mm, 103.51 mm], [-33.25 mm, 104.28 mm], [-33.71 mm, 105.23 mm], [-34.01 mm, 106.07 mm], [-34.21 mm, 106.85 mm], [-34.40 mm, 107.99 mm], [-34.45 mm, 109.04 mm], [-34.33 mm, 110.78 mm], [-34.08 mm, 111.86 mm], [-33.72 mm, 112.86 mm], [-33.30 mm, 113.75 mm], [-32.83 mm, 114.52 mm], [-32.20 mm, 115.37 mm], [-31.60 mm, 116.04 mm], [-31.02 mm, 116.57 mm], [-29.99 mm, 117.29 mm], [-29.22 mm, 117.75 mm], [-28.34 mm, 118.18 mm], [-27.43 mm, 118.51 mm], [-26.40 mm, 118.76 mm], [-25.31 mm, 118.91 mm], [-24.46 mm, 118.95 mm], [-23.56 mm, 118.90 mm], [-22.60 mm, 118.76 mm], [-21.65 mm, 118.53 mm], [-20.73 mm, 118.21 mm], [-19.61 mm, 117.71 mm], [-18.91 mm, 117.29 mm], [-18.19 mm, 116.75 mm], [-17.40 mm, 116.04 mm], [-16.75 mm, 115.31 mm], [-16.21 mm, 114.59 mm], [-15.70 mm, 113.75 mm], [-15.25 mm, 112.79 mm], [-14.92 mm, 111.86 mm], [-14.69 mm, 110.91 mm], [-14.55 mm, 110.02 mm], [-14.50 mm, 109.00 mm], [-10.52 mm, 109.00 mm], [-10.29 mm, 108.94 mm], [-10.09 mm, 108.82 mm], [-9.86 mm, 108.51 mm], [-9.80 mm, 108.20 mm], [-9.80 mm, 78.80 mm], [-9.86 mm, 78.49 mm], [-10.03 mm, 78.23 mm], [-10.29 mm, 78.06 mm], [-10.60 mm, 78.00 mm]]) }
+  lap = extrude(lap_plan, 3.10 mm)
+  sketch eye_plan on yz(9.00 mm) { eye = circle(d: 9.3 mm, center: [-24.50 mm, 109.00 mm]) }
+  arm_eye = cut(eye_plan, depth: 7 mm)
+  eye_edge = chamfer(edges(arm_eye.walls, lap.start), 1 mm)
 
   // A shallow seat for a strip of stick-on rubber, trapped between two steps so that it cannot creep.
-  sketch pad_low_plan on xy(0.5 mm) { pad = rect(8 mm, 10 mm, center: [4.70 mm, -57.4 mm]) }
+  sketch pad_low_plan on xy(0.5 mm) { pad = rect(8 mm, 10 mm, center: [6.50 mm, -57.4 mm]) }
   pad_seat = cut(pad_low_plan, depth: 0.5 mm)
 
   // Hinge knuckles, each with the strap that joins it to the plate.
-  let barrel = formula(is: circle(d: 14 mm) + polygon([[7.00 mm, 0], [7.00 mm, -9.80 mm], [0.25 mm, -9.80 mm], [-0.80 mm, -9.20 mm], [-2.10 mm, -8.20 mm], [-2.10 mm, -7.40 mm], [-5.00 mm, -4.80 mm], [0, 0]]))
+  // why: the outer side of each knuckle ends in a 45 degree slope, so that it prints without supports.
+  let barrel = formula(is: circle(d: 14 mm) & polygon([[-9.00 mm, -9.00 mm], [16.80 mm, -9.00 mm], [-1.20 mm, 9.00 mm], [-9.00 mm, 9.00 mm]]) + polygon([[8.80 mm, -1.00 mm], [8.80 mm, -9.80 mm], [0.25 mm, -9.80 mm], [-0.80 mm, -9.20 mm], [-2.10 mm, -8.20 mm], [-2.10 mm, -7.40 mm], [-5.00 mm, -4.80 mm], [0.00 mm, 0.00 mm], [6.00 mm, 1.80 mm]]))
   // The lowest strap leaves out the filler, which makes room for a brace on the other wing.
-  let barrel_low = formula(is: circle(d: 14 mm) + polygon([[7.00 mm, 0], [7.00 mm, -9.80 mm], [0.25 mm, -9.80 mm], [0.25 mm, -7.00 mm], [-1.00 mm, -5.00 mm], [0, 0]]))
-  let jaw = formula(is: circle(d: 14 mm) & polygon([[0, 0], [0.73 mm, -10.47 mm], [8.04 mm, -6.75 mm], [10.34 mm, 1.82 mm], [4.93 mm, 9.27 mm]]))
+  let barrel_low = formula(is: circle(d: 14 mm) & polygon([[-9.00 mm, -9.00 mm], [15.90 mm, -9.00 mm], [-2.10 mm, 9.00 mm], [-9.00 mm, 9.00 mm]]) + polygon([[8.80 mm, -1.90 mm], [8.80 mm, -9.80 mm], [0.25 mm, -9.80 mm], [0.25 mm, -7.00 mm], [-1.00 mm, -5.00 mm], [0.00 mm, 0.00 mm], [5.20 mm, 1.70 mm]]))
+  let stop = formula(is: circle(d: 14 mm) & polygon([[-9.00 mm, -9.00 mm], [17.70 mm, -9.00 mm], [-0.30 mm, 9.00 mm], [-9.00 mm, 9.00 mm]]) & polygon([[0, 0], [0.73 mm, -10.47 mm], [8.04 mm, -6.75 mm], [10.34 mm, 1.82 mm], [4.93 mm, 9.27 mm]]))
   sketch knuckle_1_plan on xy(39.20 mm) { barrel_1 = barrel_low() }
-  knuckle_1 = extrude(knuckle_1_plan, 5.15 mm)
-  sketch knuckle_2_plan on xy(57.80 mm) { barrel_2 = barrel() }
-  knuckle_2 = extrude(knuckle_2_plan, 5.20 mm)
-  sketch knuckle_3_plan on xy(76.30 mm) { barrel_3 = barrel() }
-  knuckle_3 = extrude(knuckle_3_plan, 20.70 mm)
-  sketch knuckle_4_plan on xy(114.80 mm) { barrel_4 = barrel() }
-  knuckle_4 = extrude(knuckle_4_plan, 15.20 mm)
+  knuckle_1 = extrude(knuckle_1_plan, 5.8 mm)
+  sketch knuckle_2_plan on xy(59.30 mm) { barrel_2 = barrel() }
+  knuckle_2 = extrude(knuckle_2_plan, 3.70 mm)
+  sketch knuckle_3_plan on xy(68.80 mm) { barrel_3 = barrel() }
+  knuckle_3 = extrude(knuckle_3_plan, 3.60 mm)
 
   // A rib fills the space between the wings beside the hinge. The tail's wedges push on its foot, and it takes the bending when a hand pinches the open wings.
-  sketch rib_plan on yz(0.25 mm) { rib = polygon([[-10.90 mm, 31.00 mm], [-12.00 mm, 31.00 mm], [-12.00 mm, 126.50 mm], [-9.60 mm, 131.50 mm], [-9.60 mm, 38.60 mm], [-9.60 mm, 33.40 mm]]) }
+  sketch rib_plan on yz(0.25 mm) { rib = polygon([[-10.90 mm, 31.00 mm], [-12.00 mm, 31.00 mm], [-12.00 mm, 82.00 mm], [-9.60 mm, 86.00 mm], [-9.60 mm, 38.60 mm], [-9.60 mm, 33.40 mm]]) }
   rib = extrude(rib_plan, 2.15 mm)
   // A lead-in bevel on the edge that the wedges meet first.
   sketch lead_plan on xy(32 mm) { lead = polygon([[2.20 mm, -11.80 mm], [3.10 mm, -9.70 mm], [2.20 mm, -9.70 mm]]) }
@@ -51,36 +48,37 @@ part "Right wing" {
   sketch slope_plan on xz(12.6 mm) { slope = polygon([[2.40 mm, 30.40 mm], [2.40 mm, 31.00 mm], [0.25 mm, 34.40 mm], [-1.00 mm, 34.40 mm], [-1.00 mm, 30.40 mm]]) }
   slope = cut(slope_plan, depth: 3.2 mm)
   // The spot that the wedge rests on is cut square to it, so that it bears on a face and not on a corner.
-  sketch rest_plan on xy(38 mm) { rest = polygon([[0.25 mm, -12.00 mm], [1.53 mm, -9.60 mm], [-1.00 mm, -9.60 mm], [-1.00 mm, -12.00 mm]]) }
+  sketch rest_plan on xy(38 mm) { rest = polygon([[0.25 mm, -12.00 mm], [1.64 mm, -9.40 mm], [-1.00 mm, -9.40 mm], [-1.00 mm, -12.00 mm]]) }
   rest = cut(rest_plan, depth: 7.2 mm)
   // why: it fades out at a slant above, so that no crack starts at a step.
   frame fade_face = place(origin: [0.25 mm, -12 mm, 38 mm], z: [0.81865, -0.43529, 0.37461], x: [0.46947, 0.88295, 0.00000])
   sketch fade_plan on fade_face { fade = rect(2.9 mm, 6 mm, center: [1.25 mm, 3.00 mm]) }
   fade = cut(fade_plan, depth: 3 mm)
   // why: the lowest knuckle is bevelled, which leaves room for a brace on the spine.
-  sketch bevel_plan on xz { bevel = polygon([[3.2 mm, 38.3 mm], [3.3 mm, 39.3 mm], [4.1 mm, 40 mm], [4.8 mm, 41 mm], [7 mm, 44.7 mm], [7.2 mm, 44.7 mm], [7.2 mm, 38.6 mm]]) }
+  sketch bevel_plan on xz { bevel = polygon([[3.1 mm, 38.3 mm], [3.1 mm, 39.75 mm], [4.2 mm, 39.95 mm], [5.2 mm, 41 mm], [6.2 mm, 42.4 mm], [7 mm, 44.2 mm], [7.2 mm, 44.7 mm], [7.2 mm, 38.3 mm]]) }
   bevel = cut(bevel_plan, axis: y)
   sketch front_plan on xy(39.2 mm) { front = barrel_low() & polygon([[-10 mm, 0], [0, 0], [2.8 mm, -0.7 mm], [10 mm, -4.2 mm], [10 mm, -12 mm], [-10 mm, -12 mm]]) - circle(d: 6.4 mm) }
   front = extrude(front_plan, 4.95 mm)
 
   // Jaws between the two wings: they meet when the wings stand 56 degrees apart, which is the open stop.
-  sketch jaw_1_plan on xy(96.50 mm) { jaw_1 = jaw() }
-  jaw_1 = extrude(jaw_1_plan, 4.5 mm)
-  sketch jaw_2_plan on xy(110.80 mm) { jaw_2 = jaw() }
-  jaw_2 = extrude(jaw_2_plan, 4.5 mm)
+  sketch jaw_plan on xy(72.00 mm) { jaw = stop() + polygon([[8.80 mm, -1.00 mm], [8.80 mm, -9.00 mm], [3.00 mm, -9.00 mm], [3.00 mm, -4.00 mm], [6.00 mm, 1.80 mm]]) }
+  jaw = extrude(jaw_plan, 4.50 mm)
+
+  // Room for the spine's neck between the folded wings.
+  sketch neck_plan on yz(3.45 mm) { neck = polygon([[-11.00 mm, 28 mm], [-7.40 mm, 28 mm], [-7.40 mm, 35.40 mm], [-9.40 mm, 35.40 mm], [-9.40 mm, 33.00 mm], [-11.00 mm, 31.00 mm]]) }
+  neck = cut(neck_plan, depth: 1.15 mm)
+  // why: a sloped shoulder here leaves room for the brace under the other wing's knuckle.
+  sketch shoulder_plan on xz { shoulder = polygon([[7.3 mm, 42.4 mm], [7.3 mm, 45.3 mm], [4.4 mm, 45.3 mm]]) }
+  shoulder = cut(shoulder_plan, axis: y)
+  // A rail along the hinge side ties the knuckles together. It is hollowed to clear the other wing's knuckles.
+  sketch rail_plan on xy(39.60 mm) { rail = polygon([[2.70 mm, -8.10 mm], [8.80 mm, -8.10 mm], [8.80 mm, -1.50 mm], [7.26 mm, -1.54 mm], [7.06 mm, -2.29 mm], [6.72 mm, -3.14 mm], [6.29 mm, -3.93 mm], [5.77 mm, -4.67 mm], [5.15 mm, -5.34 mm], [4.47 mm, -5.93 mm], [3.71 mm, -6.43 mm], [2.90 mm, -6.83 mm]]) }
+  rail = extrude(rail_plan, 41.50 mm)
 
   // The hinge pin runs through every knuckle.
   sketch pin_plan on xy(20 mm) { pin = circle(d: hole_d) }
   pin_hole = cut(pin_plan)
-  // A pocket for the hinge of the rolling foot, which hides between the wings when folded. It follows the swing of the tail.
-  sketch room_plan on yz(5.00 mm) { room = (circle(d: 254.00 mm, center: [-18.00 mm, 8.00 mm]) - circle(d: 224.00 mm, center: [-18.00 mm, 8.00 mm])) & rect(60 mm, 40 mm, center: [-54.16 mm, 127.34 mm]) + circle(d: 15 mm, center: [-24.16 mm, 127.34 mm]) }
-  room = cut(room_plan, depth: 2.6 mm)
-
-  // Softens the edges that fingers and the phone touch.
-  soft_inner = fillet(edges(plate.start, plate.side(outline.seg[12]) + plate.side(outline.seg[13]) + plate.side(outline.seg[8])), round_r)
-  soft_outer = chamfer(edges(plate.end, plate.side(outline.seg[8]) + plate.side(outline.seg[4])+ plate.side(outline.seg[3])), 0.6 mm)
-
+  // The arm turns here.
+  frame arm_axis = place(origin: [0, -24.50 mm, 109.00 mm], z: [1, 0, 0], x: [0, 1, 0])
   frame hinge = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
-  // why: printed standing on the long front edge, so a pinch pulls along the printed lines and not across them.
-  frame print_bed = place(origin: [4.70 mm, -66 mm, 60 mm], z: [0, -1, 0])
+  frame print_bed = place(origin: [8.8 mm, -30 mm, 60 mm], z: [1, 0, 0])
 }
