@@ -1,0 +1,24 @@
+partdown 3
+part "Hinge pin" {
+  material "PLA"
+  color "#e4dccd"
+  made by print(walls: 4, infill: 100, supports: false)
+
+  param pin_d = 6 mm in 5.8..6.2 mm "Pin diameter"
+
+  // A plain pin below, a coarse double thread for the dial above, and a thick head at the top.
+  sketch rod_plan on xy { rod = circle(d: pin_d) }
+  rod = extrude(rod_plan, 86.41 mm)
+  nose = chamfer(edges(rod.start, rod.sides), 0.7 mm)
+  sketch ridge_plan on xz(0 mm) { ridge = polygon([[2.6 mm, 51.44 mm], [4.4 mm, 52.14 mm], [4.4 mm, 53.34 mm], [2.6 mm, 54.04 mm]]) }
+  ridge_one = sweep(ridge_plan, along: helix(pitch: 8.0 mm, turns: 3.635))
+  ridge_two = spin(ridge_one, count: 2, about: z)
+  sketch head_plan on xy(86.41 mm) { head = circle(d: 8.8 mm) }
+  head = extrude(head_plan, 5.40 mm, down: true)
+  // why: a flat along the whole pin, so that it prints lying down and its layers run along it.
+  sketch flat_plan on xz(-2.7 mm) { flat = rect(12 mm, 260 mm, center: [0, 60 mm]) }
+  flat = cut(flat_plan, depth: 3 mm)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 2.7 mm, 55 mm], z: [0, 1, 0])
+}

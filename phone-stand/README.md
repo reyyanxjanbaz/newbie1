@@ -116,5 +116,6 @@ The frame is the weakest part, where the long rod sits. Its margin moved between
 ## Folders
 
 `design/` has the source of each part, and `phone-stand.step` opens in CAD
-programs. `team/` has the first eight specialists' concepts. `review/` has the
+programs. `handoff/` has the prompt and notes for the next design, with the dial
+version. `team/` has the first eight specialists' concepts. `review/` has the
 reviews of an earlier version, and `polish.md` for this one.

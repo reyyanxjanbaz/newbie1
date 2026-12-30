@@ -1,0 +1,29 @@
+partdown 3
+assembly "Wren phone riser" {
+  use spine = part("spine.part")
+  use right_wing = part("right_wing.part")
+  use left_wing = part("left_wing.part")
+  use right_arm = part("right_arm.part")
+  use left_arm = part("left_arm.part")
+  use dial = part("dial.part")
+  use tail = part("tail.part")
+  use hinge_pin = part("hinge_pin.part")
+  use tail_pin = part("tail_pin.part")
+
+  // The tail swings from folded (0) round the front to the back.
+  joint tail_swing = revolute(spine.tail_axis, tail.axis, same_way: true, limit: 0..266.63 deg, at: 266.63 deg)
+  // The wings open like a book.
+  joint right_open = revolute(spine.hinge, right_wing.hinge, same_way: true, limit: 0..28 deg, at: 28 deg)
+  joint left_open = revolute(spine.hinge, left_wing.hinge, same_way: true, limit: -28..0 deg, at: -28 deg)
+  // The dial climbs the thread of the hinge pin as it turns.
+  joint dial_turn = cylindrical(spine.dial_axis, dial.axis, same_way: true, pitch: 8.0 mm, limit: 0..500.68 deg, at: 250.34 deg)
+  // Its groove tilts both arms: laid back at the bottom, upright at the top.
+  joint right_tilt = revolute(right_wing.arm_axis, right_arm.axis, same_way: true, follows: dial_turn, ratio: 0.069906, at: 17.5000 deg)
+  joint left_tilt = revolute(left_wing.arm_axis, left_arm.axis, same_way: true, follows: dial_turn, ratio: 0.069906, at: 17.5000 deg)
+  joint pin_fit = fixed(spine.pin_seat, hinge_pin.seat, same_way: true)
+  joint tail_pin_fit = fixed(tail.pin_seat, tail_pin.seat, same_way: true)
+
+  pose folded = [tail_swing: 0 deg, right_open: 0 deg, left_open: 0 deg, dial_turn: 500.68 deg]
+  pose upright = [tail_swing: 266.63 deg, right_open: 28 deg, left_open: -28 deg, dial_turn: 500.68 deg]
+  pose laid_back = [tail_swing: 266.63 deg, right_open: 28 deg, left_open: -28 deg, dial_turn: 0 deg]
+}
