@@ -1,0 +1,12 @@
+partdown 3
+part "Magnet 6 x 3 mm" {
+  material "NdFeB"
+  color "#b8babd"
+  bought
+  designation "Round neodymium magnet, 6 x 3 mm"
+  mass 0.64 g
+
+  sketch plan on xy { magnet = circle(d: 6 mm) }
+  magnet = extrude(plan, 3 mm, both: true)
+  frame middle = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

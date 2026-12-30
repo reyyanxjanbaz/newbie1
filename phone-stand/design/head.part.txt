@@ -1,0 +1,45 @@
+partdown 3
+part "Head" {
+  material "PLA"
+  color "#dedad1"
+  made by print(walls: 4, infill: 100, supports: false)
+  or made by print(process: "SLS"), material "PA12"
+
+  // Drawn folded. It tilts on the screw at y = 140.5, near the middle of the phone, so that the phone is almost in balance.
+  // The face that the phone leans on. It also hides the prongs.
+  // why: its lower edge slopes into the core, because a sharp corner there would be the weak spot.
+  sketch face_plan on xy(10 mm) { face = rect(66 mm, 78.6 mm, center: [0, 123.3 mm], corner: [2.5 mm, 2.5 mm, 0, 0]) + polygon([[24.3 mm, 81.6 mm], [26.8 mm, 84.05 mm], [24.3 mm, 84.05 mm]]) + polygon([[-24.3 mm, 81.6 mm], [-26.8 mm, 84.05 mm], [-24.3 mm, 84.05 mm]]) }
+  face = extrude(face_plan, 3 mm)
+  // why: the core reaches a little below the face, for more plastic round the ledge's pin.
+  sketch core_plan on xy { core = rect(48.8 mm, 81.6 mm, center: [0, 121.8 mm], corner: [2.5 mm, 2.5 mm, 0, 0]) }
+  core = extrude(core_plan, 13 mm)
+  // Above the joint it is full thickness, with a hollow that clears the round ends of the prongs.
+  sketch brow_plan on yz(-33 mm) { brow = polygon([[146.6 mm, 0], [162.6 mm, 0], [162.6 mm, 13 mm], [140.5 mm, 13 mm], [140.5 mm, 10 mm], [146.6 mm, 5.5 mm]]) - circle(d: 12.2 mm, center: [140.5 mm, 5.5 mm]) }
+  brow = extrude(brow_plan, 66 mm)
+  crown = fillet(edges(brow.start, brow.near([0, 162.6 mm, 6 mm])) + edges(brow.end, brow.near([0, 162.6 mm, 6 mm])), 12 mm)
+  // why: two round faces that rub on the prongs. The screw squeezes them, and that friction holds the angle.
+  sketch rub_plan on yz(-25 mm) { rub = circle(d: 8.4 mm, center: [140.5 mm, 5.5 mm]) }
+  rub = extrude(rub_plan, 50 mm)
+  // The window that the ledge folds into.
+  sketch window_plan on xy { window = rect(40.8 mm, 40 mm, center: [0, 89.2 mm], corner: 5.4 mm) }
+  window = cut(window_plan)
+  // why: the ledge's heel presses up against this bar, so that the ledge stops at a right angle.
+  sketch stop_plan on xy { stop = rect(42 mm, 4.5 mm, center: [0, 90.8 mm]) }
+  stop_bar = extrude(stop_plan, 8.2 mm)
+  sketch relief_plan on yz(20.4 mm) { relief = circle(d: 7.3 mm, center: [87.25 mm, 9.75 mm]) }
+  relief = cut(relief_plan, depth: 40.8 mm)
+  // The pin goes in from the right, under the edge of the face.
+  sketch pin_plan on yz(33 mm) { pin_in = circle(d: 3.1 mm, center: [87.25 mm, 9.75 mm]) }
+  pin_hole = cut(pin_plan, depth: 57.4 mm)
+  sketch screw_plan on yz(25 mm) { screw = circle(d: 3.3 mm, center: [140.5 mm, 5.5 mm]) }
+  screw_hole = cut(screw_plan, depth: 50 mm)
+  face_rim = chamfer(edges(face.top, face.left + face.right + brow.near([0, 162.6 mm, 6 mm])), 0.8 mm)
+  window_rim = chamfer(edges(face.top, window), 0.8 mm)
+  // The back of the brow and the lower back edge are soft to the fingers.
+  brow_soft = fillet(edges(brow.bottom, brow.near([0, 162.6 mm, 6 mm])), 2.5 mm)
+  pinch_edge = chamfer(edges(core.bottom, core.front), 0.8 mm)
+
+  frame tilt = place(origin: [0, 140.5 mm, 5.5 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame ledge_axis = place(origin: [0, 87.25 mm, 9.75 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame print_bed = place(origin: [0, 121 mm, 13 mm], z: [0, 0, -1])
+}

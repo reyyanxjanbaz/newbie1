@@ -1,29 +1,46 @@
 partdown 3
-assembly "Wren phone riser" {
-  use spine = part("spine.part")
-  use right_wing = part("right_wing.part")
-  use left_wing = part("left_wing.part")
-  use right_arm = part("right_arm.part")
-  use left_arm = part("left_arm.part")
-  use dial = part("dial.part")
-  use tail = part("tail.part")
-  use hinge_pin = part("hinge_pin.part")
-  use tail_pin = part("tail_pin.part")
+assembly "Foldable phone riser" {
+  use fr = part("frame.part")
+  use mast = part("mast.part")
+  use head = part("head.part")
+  use ledge = part("ledge.part")
+  use rod = part("rod.part")
+  use ledge_pin = part("ledge_pin.part")
+  use screw = part("screw.part")
+  use nut = part("nut.part")
+  use disc_springs = part("disc_springs.part")
+  use springs = part("spring.part", copies: 2)
+  use caps = part("cap.part", copies: 3)
+  use magnets = part("magnet.part", copies: 2)
+  use ledge_pads = part("ledge_pad.part", copies: 2)
+  use feet = part("foot_pad.part", copies: 4)
 
-  // The tail swings from folded (0) round the front to the back.
-  joint tail_swing = revolute(spine.tail_axis, tail.axis, same_way: true, limit: 0..266.63 deg, at: 266.63 deg)
-  // The wings open like a book.
-  joint right_open = revolute(spine.hinge, right_wing.hinge, same_way: true, limit: 0..28 deg, at: 28 deg)
-  joint left_open = revolute(spine.hinge, left_wing.hinge, same_way: true, limit: -28..0 deg, at: -28 deg)
-  // The dial climbs the thread of the hinge pin as it turns.
-  joint dial_turn = cylindrical(spine.dial_axis, dial.axis, same_way: true, pitch: 8.0 mm, limit: 0..500.68 deg, at: 250.34 deg)
-  // Its groove tilts both arms: laid back at the bottom, upright at the top.
-  joint right_tilt = revolute(right_wing.arm_axis, right_arm.axis, same_way: true, follows: dial_turn, ratio: 0.069906, at: 17.5000 deg)
-  joint left_tilt = revolute(left_wing.arm_axis, left_arm.axis, same_way: true, follows: dial_turn, ratio: 0.069906, at: 17.5000 deg)
-  joint pin_fit = fixed(spine.pin_seat, hinge_pin.seat, same_way: true)
-  joint tail_pin_fit = fixed(tail.pin_seat, tail_pin.seat, same_way: true)
+  // The mast lifts by 82 degrees, and springs push it toward the front, where the frame's lip holds its toe.
+  joint stand = pin_slot(fr.hinge, mast.hinge, same_way: true, limit: 0..82 deg, limit_x: 0..4.9 mm, at: 82 deg, at_x: 0 mm)
+  // The phone's angle: 0 is upright, leaning back by 8 degrees.
+  joint tilt = revolute(mast.tilt, head.tilt, same_way: true, limit: -50..0 deg, at: -12 deg)
+  joint ledge_out = revolute(head.ledge_axis, ledge.axis, same_way: true, limit: 0..90 deg, at: 90 deg)
 
-  pose folded = [tail_swing: 0 deg, right_open: 0 deg, left_open: 0 deg, dial_turn: 500.68 deg]
-  pose upright = [tail_swing: 266.63 deg, right_open: 28 deg, left_open: -28 deg, dial_turn: 500.68 deg]
-  pose laid_back = [tail_swing: 266.63 deg, right_open: 28 deg, left_open: -28 deg, dial_turn: 0 deg]
+  joint rod_in = fixed(mast.hinge, rod.axis, same_way: true)
+  joint pin_in = fixed(head.ledge_axis, ledge_pin.axis, same_way: true)
+  joint screw_in = fixed(mast.screw_seat, screw.seat, same_way: true)
+  joint nut_on = fixed(mast.nut_seat_axis, nut.seat, same_way: true)
+  joint spring_on = fixed(mast.spring_seat, disc_springs.seat, same_way: true)
+  joint spring_r = fixed(fr.spring_right, springs[0].seat, same_way: true)
+  joint spring_l = fixed(fr.spring_left, springs[1].seat, same_way: true)
+  joint cap_r = fixed(mast.cap_right, caps[0].seat, same_way: true)
+  joint cap_l = fixed(mast.cap_left, caps[1].seat, same_way: true)
+  joint cap_f = fixed(fr.cap_seat_axis, caps[2].seat, same_way: true)
+  joint mag_1 = fixed(fr.magnet_right, magnets[0].middle, same_way: true)
+  joint mag_2 = fixed(mast.magnet_right, magnets[1].middle, same_way: true)
+  joint pad_r = fixed(ledge.pad_right, ledge_pads[0].seat, same_way: true)
+  joint pad_l = fixed(ledge.pad_left, ledge_pads[1].seat, same_way: true)
+  joint foot_1 = fixed(fr.pad_1, feet[0].seat, same_way: true)
+  joint foot_2 = fixed(fr.pad_2, feet[1].seat, same_way: true)
+  joint foot_3 = fixed(fr.pad_3, feet[2].seat, same_way: true)
+  joint foot_4 = fixed(fr.pad_4, feet[3].seat, same_way: true)
+
+  pose folded = [stand: 0 deg, stand.x: 2.5 mm, tilt: 0 deg, ledge_out: 0 deg]
+  pose upright = [stand: 82 deg, stand.x: 0 mm, tilt: 0 deg, ledge_out: 90 deg]
+  pose laid_back = [stand: 82 deg, stand.x: 0 mm, tilt: -35 deg, ledge_out: 90 deg]
 }

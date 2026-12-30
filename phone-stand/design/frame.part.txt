@@ -1,0 +1,63 @@
+partdown 3
+part "Frame" {
+  material "PLA"
+  color "#dedad1"
+  made by print(walls: 4, infill: 100, supports: false)
+  or made by print(process: "SLS"), material "PA12"
+
+  // Everything is drawn as it lies when folded: front edge near y = 0, seen face up.
+  param width = 88 mm in 86..92 mm "Width"
+  param length = 172 mm in 172..185 mm "Length"
+  param thick = 13 mm in 13..13 mm "Thickness of the whole slab"
+  // The front bar reaches a little further, to y = -3.
+  let front = 3 mm
+  let open_y = 17.3 mm
+  let fold_y = 21 mm
+  let spring_end = 31.5 mm
+
+  sketch plan on xy { plan = rect(width, length + front, center: [0, (length - front) / 2], corner: 20 mm) }
+  ring = extrude(plan, thick)
+  // The opening that the other parts nest in.
+  sketch opening_plan on ring.top { opening = rect(67 mm, length - 18.4 mm, center: [0, 8.9 mm + (length - 18.4 mm) / 2], corner: [1.5 mm, 1.5 mm, 12.5 mm, 12.5 mm]) }
+  opening = cut(opening_plan)
+  // why: a lip along the front edge. The mast's toe slides under it, and cannot rise again until it is pushed back.
+  sketch lip_plan on yz { lip = polygon([[8 mm, 13 mm], [13.9 mm, 13 mm], [13.9 mm, 9.4 mm], [10.4 mm, 9.4 mm], [8.9 mm, 7.4 mm], [8 mm, 7.4 mm]]) }
+  lip = extrude(lip_plan, 68 mm, both: true)
+  // The mast's rod runs in these two blind slots. A small spring behind each end pushes it forward.
+  // why: as the mast comes upright, its toe snaps under the lip by itself, like the latch of a door.
+  // The slots' ends curve gently and their edges are eased, because the rod presses hardest there.
+  sketch right_slot_plan on yz(37.4 mm) { slot_r = polygon([[15.800 mm, 3.900 mm], [15.397 mm, 3.920 mm], [14.999 mm, 3.980 mm], [14.611 mm, 4.080 mm], [14.238 mm, 4.217 mm], [13.885 mm, 4.390 mm], [13.555 mm, 4.598 mm], [13.254 mm, 4.837 mm], [12.985 mm, 5.105 mm], [12.752 mm, 5.397 mm], [12.557 mm, 5.712 mm], [12.402 mm, 6.043 mm], [12.290 mm, 6.388 mm], [12.223 mm, 6.742 mm], [12.200 mm, 7.100 mm], [spring_end, 7.1 mm], [spring_end, 3.9 mm]]) }
+  right_slot = cut(right_slot_plan, depth: 4.4 mm)
+  right_mouth = chamfer(edges(right_slot, opening), 0.8 mm)
+  right_root = fillet(edges(right_slot.near([37.4 mm, 20 mm, 5.5 mm])), 1.2 mm)
+  sketch left_slot_plan on yz(-33 mm) { slot_l = polygon([[15.800 mm, 3.900 mm], [15.397 mm, 3.920 mm], [14.999 mm, 3.980 mm], [14.611 mm, 4.080 mm], [14.238 mm, 4.217 mm], [13.885 mm, 4.390 mm], [13.555 mm, 4.598 mm], [13.254 mm, 4.837 mm], [12.985 mm, 5.105 mm], [12.752 mm, 5.397 mm], [12.557 mm, 5.712 mm], [12.402 mm, 6.043 mm], [12.290 mm, 6.388 mm], [12.223 mm, 6.742 mm], [12.200 mm, 7.100 mm], [spring_end, 7.1 mm], [spring_end, 3.9 mm]]) }
+  left_slot = cut(left_slot_plan, depth: 4.4 mm)
+  left_mouth = chamfer(edges(left_slot, opening), 0.8 mm)
+  left_root = fillet(edges(left_slot.near([-37.4 mm, 20 mm, 5.5 mm])), 1.2 mm)
+  // The rod goes in from the right, and a cap closes the hole.
+  sketch rod_in_plan on yz(width / 2) { rod_in = circle(d: 3.2 mm, center: [fold_y, 5.5 mm]) }
+  rod_in = cut(rod_in_plan, depth: 9 mm)
+  sketch cap_plan on yz(width / 2) { cap_in = circle(d: 6.6 mm, center: [fold_y, 5.5 mm]) }
+  cap_seat = cut(cap_plan, depth: 1.3 mm)
+  // One magnet drops in from below. It holds the stand shut.
+  sketch magnet_plan on xy(8 mm) { magnet_r = rect(3.3 mm, 6.3 mm, center: [36.05 mm, 108.8 mm]) }
+  magnet_pockets = cut(magnet_plan, depth: 8 mm)
+  // Shallow seats for the four silicone feet.
+  sketch pad_plan on xy(0.8 mm) { pads = rect(24.4 mm, 5.4 mm, center: [15 mm, 2.4 mm], corner: 2.6 mm) + rect(24.4 mm, 5.4 mm, center: [-15 mm, 2.4 mm], corner: 2.6 mm) + rect(24.4 mm, 5.4 mm, center: [15 mm, length - 5 mm], corner: 2.6 mm) + rect(24.4 mm, 5.4 mm, center: [-15 mm, length - 5 mm], corner: 2.6 mm) }
+  pad_seats = cut(pad_plan, depth: 0.8 mm)
+  top_rim = chamfer(edges(ring.top, ring.sides), 1.5 mm)
+  foot_rim = chamfer(edges(ring.bottom, ring.sides), 0.8 mm)
+  // The front edge and the mast's groove read as two even lines.
+  lip_edge = chamfer(edges(lip.near([0, 13.9 mm, 11 mm]), lip.top), 0.6 mm)
+
+  frame hinge = place(origin: [0, open_y, 5.5 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame cap_seat_axis = place(origin: [width / 2, fold_y, 5.5 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame magnet_right = place(origin: [36 mm, 108.8 mm, 4.9 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame spring_right = place(origin: [35 mm, spring_end - 0.4 mm, 5.5 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame spring_left = place(origin: [-35 mm, spring_end - 0.4 mm, 5.5 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame pad_1 = place(origin: [15 mm, 2.4 mm, 0.8 mm], z: [0, 0, 1])
+  frame pad_2 = place(origin: [-15 mm, 2.4 mm, 0.8 mm], z: [0, 0, 1])
+  frame pad_3 = place(origin: [15 mm, length - 5 mm, 0.8 mm], z: [0, 0, 1])
+  frame pad_4 = place(origin: [-15 mm, length - 5 mm, 0.8 mm], z: [0, 0, 1])
+  frame print_bed = place(origin: [0, length / 2, thick], z: [0, 0, -1])
+}

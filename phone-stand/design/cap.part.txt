@@ -1,0 +1,12 @@
+partdown 3
+part "Cap" {
+  material "PLA"
+  color "#dedad1"
+  made by print(walls: 4, infill: 100, supports: false)
+
+  sketch plan on xy(-1.2 mm) { cap = circle(d: 6.5 mm) }
+  cap = extrude(plan, 1.2 mm)
+  rim = chamfer(edges(cap.end, cap.sides), 0.4 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, -1.2 mm], z: [0, 0, 1])
+}

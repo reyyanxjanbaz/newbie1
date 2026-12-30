@@ -1,0 +1,10 @@
+partdown 3
+part "Ledge pin" {
+  material "304 stainless"
+  color "#b8babd"
+  made by cut
+
+  sketch plan on xy { rod = circle(d: 3 mm) }
+  rod = extrude(plan, 48.4 mm, both: true)
+  frame axis = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

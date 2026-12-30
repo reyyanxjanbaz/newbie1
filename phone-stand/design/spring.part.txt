@@ -1,0 +1,12 @@
+partdown 3
+part "Spring 3 x 15 mm, 0.4 mm wire" {
+  material "spring steel"
+  color "#b8babd"
+  bought
+  designation "Soft compression spring, 3 mm wide, 15 mm long, 0.4 mm wire"
+  // Drawn as a plain tube, at its length with the mast locked.
+
+  sketch plan on xy { tube = circle(d: 3 mm) - circle(d: 2.2 mm) }
+  tube = extrude(plan, 12.2 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

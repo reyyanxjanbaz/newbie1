@@ -1,0 +1,11 @@
+partdown 3
+part "Silicone foot" {
+  material "silicone"
+  color "#3a3936"
+  bought
+  designation "Self-adhesive silicone foot, 24 x 5 x 1.5 mm"
+
+  sketch plan on xy(-1.5 mm) { pad = rect(24 mm, 5 mm, corner: 2.45 mm) }
+  pad = extrude(plan, 1.5 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

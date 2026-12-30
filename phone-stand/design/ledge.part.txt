@@ -1,0 +1,37 @@
+partdown 3
+part "Ledge" {
+  material "PLA"
+  color "#6f7a68"
+  made by print(walls: 4, infill: 100, supports: false)
+  or made by print(process: "SLS"), material "PA12"
+
+  // Drawn folded: it lies in the head's window with its underside flush, and swings out by a quarter turn.
+  param pin_d = 3 mm in 2.9..3.1 mm "Hole for the 3 mm pin, a snug fit"
+
+  sketch plate_plan on xy(8.5 mm) { plate = rect(40 mm, 27.75 mm, center: [0, 94.725 mm], corner: [0, 0, 5 mm, 5 mm]) }
+  plate = extrude(plate_plan, 4.5 mm)
+  sketch barrel_plan on yz(-20 mm) { barrel = circle(d: 6.5 mm, center: [87.25 mm, 9.75 mm]) }
+  barrel = extrude(barrel_plan, 40 mm)
+  // One low lip keeps the phone in. It is low enough for a thumb to swipe up over it.
+  sketch lip_plan on xy(5.3 mm) { lip = rect(40 mm, 27.75 mm, center: [0, 94.725 mm], corner: [0, 0, 5 mm, 5 mm]) & rect(40 mm, 3.2 mm, center: [0, 107 mm]) }
+  lip = extrude(lip_plan, 3.3 mm)
+  // why: a bevel, so that the lip clears the window as it swings.
+  sketch bevel_plan on yz { bevel = polygon([[107.4 mm, 5 mm], [109 mm, 5 mm], [109 mm, 6.9 mm], [108.6 mm, 6.5 mm]]) }
+  bevel = cut(bevel_plan)
+  // One hole: a pull for a finger when it is folded, and the way through for a charging plug when it is open.
+  // The slit lets the cable out at the front, so that the phone lifts off while it is plugged in.
+  sketch pull_plan on xy { pull = rect(20 mm, 12.4 mm, center: [0, 97.2 mm], corner: 4 mm) + rect(6 mm, 20 mm, center: [0, 107 mm]) + polygon([[-3 mm, 106.4 mm], [3 mm, 106.4 mm], [4.6 mm, 108.8 mm], [-4.6 mm, 108.8 mm]]) }
+  pull = cut(pull_plan)
+  sketch pin_plan on yz { pin_in = circle(d: pin_d, center: [87.25 mm, 9.75 mm]) }
+  pin_hole = cut(pin_plan)
+  rim = chamfer(edges(plate.top, plate.sides), 0.8 mm)
+  pull_rim = chamfer(edges(plate.top, pull), 0.8 mm)
+
+  sketch pad_plan on xy(9.1 mm) { pads = rect(6.4 mm, 11.4 mm, center: [14.6 mm, 99.2 mm], corner: 1.5 mm) + rect(6.4 mm, 11.4 mm, center: [-14.6 mm, 99.2 mm], corner: 1.5 mm) }
+  pad_seats = cut(pad_plan, depth: 4 mm)
+
+  frame pad_right = place(origin: [14.6 mm, 99.2 mm, 9.1 mm], z: [0, 0, 1])
+  frame pad_left = place(origin: [-14.6 mm, 99.2 mm, 9.1 mm], z: [0, 0, 1])
+  frame axis = place(origin: [0, 87.25 mm, 9.75 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame print_bed = place(origin: [0, 95 mm, 13 mm], z: [0, 0, -1])
+}

@@ -1,0 +1,11 @@
+partdown 3
+part "Four M3 disc springs" {
+  material "spring steel"
+  color "#b8babd"
+  bought
+  designation "4 disc springs, DIN 2093, 6 x 3.2 x 0.3 mm"
+
+  sketch plan on xy { ring = circle(d: 6 mm) - circle(d: 3.2 mm) }
+  ring = extrude(plan, 1.8 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

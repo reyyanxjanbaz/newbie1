@@ -1,0 +1,11 @@
+partdown 3
+part "Silicone ledge pad" {
+  material "silicone"
+  color "#3a3936"
+  bought
+  designation "Self-adhesive silicone pad, 11 x 6 x 1 mm"
+
+  sketch plan on xy(-1 mm) { pad = rect(6 mm, 11 mm, corner: 1.3 mm) }
+  pad = extrude(plan, 1 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

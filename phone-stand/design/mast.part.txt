@@ -1,0 +1,52 @@
+partdown 3
+part "Mast" {
+  material "PLA"
+  color "#dedad1"
+  made by print(walls: 4, infill: 100, supports: false)
+  or made by print(process: "SLS"), material "PA12"
+
+  // Drawn folded, like the frame. The rod runs across at y = 21, and the tilting joint is at y = 140.5.
+  param rod_d = 3.1 mm in 3..3.2 mm "Hole for the 3 mm rod"
+
+  // A plain plate with a rolled foot. The foot has a flat at 45 degrees, so that it prints without supports.
+  sketch body_plan on yz(-33 mm) { body = polygon([[21 mm, 0], [83 mm, 0], [83 mm, 13 mm], [21 mm, 13 mm]]) + polygon([[30 mm, 0], [19.6 mm, 0], [16 mm, 3.6 mm], [15.5 mm, 6.5 mm], [15.3 mm, 8 mm], [15.3 mm, 12.2 mm], [16.1 mm, 13 mm], [30 mm, 13 mm]]) }
+  body = extrude(body_plan, 66 mm)
+  // Two prongs hold the head. The tilting face lies over them.
+  sketch prong_plan on yz(25 mm) { prong = polygon([[79 mm, 0], [140.5 mm, 0], [140.5 mm, 9.75 mm], [79 mm, 9.75 mm]]) + circle(d: 8.5 mm, center: [140.5 mm, 5.5 mm]) + (circle(d: 11 mm, center: [140.5 mm, 5.5 mm]) & rect(20 mm, 5.5 mm, center: [140.5 mm, 2.75 mm])) + polygon([[140.5 mm, 0], [140.5 mm, 5.5 mm], [144.389 mm, 1.611 mm], [142.778 mm, 0]]) }
+  prong = extrude(prong_plan, 8 mm)
+  other_prong = mirror(prong, across: yz)
+  // why: a slanting notch for the frame's lip. With the mast up and pulled forward, the lip holds the toe down.
+  sketch notch_plan on yz { notch = polygon([[24.26 mm, 9.04 mm], [28.18 mm, 9.59 mm], [27.59 mm, 13.80 mm], [23.59 mm, 13.80 mm]]) }
+  notch = cut(notch_plan)
+  side_rim = chamfer(edges(body.start, body.near([0, 50 mm, 13 mm])) + edges(body.end, body.near([0, 50 mm, 13 mm])), 0.8 mm)
+  // The window between the prongs, with round corners where a crack might start.
+  sketch window_plan on xy { window = rect(50 mm, 80 mm, center: [0, 120 mm], corner: 4 mm) + polygon([[23.2 mm, 80.5 mm], [27.8 mm, 83.1 mm], [23.2 mm, 83.1 mm]]) + polygon([[-23.2 mm, 80.5 mm], [-27.8 mm, 83.1 mm], [-23.2 mm, 83.1 mm]]) }
+  window = cut(window_plan)
+
+  sketch rod_plan on yz { rod = circle(d: rod_d, center: [21 mm, 5.5 mm]) }
+  rod_hole = cut(rod_plan)
+  sketch screw_plan on yz { screw = circle(d: 3.3 mm, center: [140.5 mm, 5.5 mm]) }
+  screw_hole = cut(screw_plan)
+  // The screw's head and four disc springs sit in the right prong, and the nut in the left one. Caps cover both.
+  sketch head_plan on yz(33 mm) { head_in = circle(d: 6.3 mm, center: [140.5 mm, 5.5 mm]) }
+  head_seat = cut(head_plan, depth: 6.1 mm)
+  sketch nut_plan on yz(-28.3 mm) { nut_in = move(ngon(6, across: 5.6 mm), by: [140.5 mm, 5.5 mm]) }
+  nut_seat = cut(nut_plan, depth: 4.7 mm)
+  sketch cap_r_plan on yz(33 mm) { cap_r = circle(d: 6.6 mm, center: [140.5 mm, 5.5 mm]) }
+  cap_r = cut(cap_r_plan, depth: 1.3 mm)
+  sketch cap_l_plan on yz(-31.7 mm) { cap_l = circle(d: 6.6 mm, center: [140.5 mm, 5.5 mm]) }
+  cap_l = cut(cap_l_plan, depth: 1.3 mm)
+  // The other magnet drops in from the front, where the head hides it.
+  sketch magnet_plan on xy(9.75 mm) { magnet_r = rect(3.3 mm, 6.3 mm, center: [30.45 mm, 110 mm]) }
+  magnet_slots = cut(magnet_plan, depth: 8 mm)
+
+  frame hinge = place(origin: [0, 21 mm, 5.5 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame tilt = place(origin: [0, 140.5 mm, 5.5 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame screw_seat = place(origin: [28.7 mm, 140.5 mm, 5.5 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame spring_seat = place(origin: [26.9 mm, 140.5 mm, 5.5 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame nut_seat_axis = place(origin: [-28.3 mm, 140.5 mm, 5.5 mm], z: [-1, 0, 0], x: [0, 1, 0])
+  frame cap_right = place(origin: [33 mm, 140.5 mm, 5.5 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame cap_left = place(origin: [-33 mm, 140.5 mm, 5.5 mm], z: [-1, 0, 0], x: [0, 1, 0])
+  frame magnet_right = place(origin: [30.45 mm, 110 mm, 4.9 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame print_bed = place(origin: [0, 80 mm, 0], z: [0, 0, 1])
+}
