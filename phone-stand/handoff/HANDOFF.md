@@ -21,6 +21,8 @@ Neither has been printed. The next job is a third design between them.
 - If you can't open the artifacts, use the repo or the handoff pack. Both have the
   pictures (`views.png`), the CAD file (`phone-stand.step`), the print files and a
   README for each design.
+- Where a design's own README is more hopeful than this file, for example about the
+  dial holding itself, trust this file.
 - The very first version is in git at commit `18701bd`. It had one fixed angle and
   the cleanest slab of all: 83 x 150 x 14 mm.
 - `phone-stand/team/` has the first eight specialists' concepts, and
